@@ -74,7 +74,7 @@
 </head>
 <body class="antialiased">
 
-    <nav class="sticky top-0 z-50 bg-[#1E40AF] text-white shadow-lg py-4 px-6 md:px-12">
+    <nav class="sticky top-0 z-50 bg-[#1E40AF] text-white shadow-lg py-4 px-6 md:px-12 relative">
         <div class="flex justify-between items-center">
             <a href="index.html" class="text-xl font-extrabold tracking-wide flex items-center gap-2">
                 <span class="text-[#06B6D4]">✦</span> AI 轉型初步規劃
@@ -93,7 +93,7 @@
                 <span class="block w-6 h-0.5 bg-white"></span>
             </button>
         </div>
-        <div id="mobileMenu" class="hidden md:hidden pt-3 pb-1 space-y-2 text-sm font-semibold border-t border-white/20 mt-3">
+        <div id="mobileMenu" class="hidden md:hidden absolute top-full left-0 right-0 z-60 pt-3 pb-1 space-y-2 text-sm font-semibold border-t border-white/20 bg-[#1E40AF]" style="z-index: 60;">
             <a href="index.html" class="block py-1.5 hover:text-[#06B6D4]">← 返回首頁</a>
             <a href="#vision" class="block py-1.5 hover:text-[#06B6D4]" onclick="closeMobileMenu()">技術願景</a>
             <a href="#frontline" class="block py-1.5 hover:text-[#06B6D4]" onclick="closeMobileMenu()">前線轉型</a>
@@ -299,7 +299,7 @@
 
     </main>
 
-    <footer class="bg-[#1e293b] text-gray-400 py-8 text-center text-sm">
+    <footer class="bg-[#1e293b] text-gray-400 py-8 px-4 text-center text-sm">
         <p>AI 時代的到來並非要讓機構變得去人性化，而是透過科技效率贖回被行政埋沒的人性關懷。</p>
         <p class="mt-2">© 2026 AI 轉型初步規劃. 專為香港社福機構未來準備。</p>
         <p class="mt-3"><a href="index.html" class="text-[#06B6D4] hover:underline">← 返回 AI 轉型初步規劃首頁</a></p>
