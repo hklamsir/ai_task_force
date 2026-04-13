@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 轉型初步規劃</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', 'Noto Sans TC', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+
+        /* ── Hero Carousel ─────────────────────────────────── */
+        .hero-carousel {
+            position: relative;
+            width: 100%;
+            overflow: hidden;
+            background: #0f172a;
+        }
+        .carousel-track {
+            display: flex;
+            transition: transform 0.7s cubic-bezier(0.77, 0, 0.18, 1);
+            will-change: transform;
+        }
+        .carousel-slide {
+            min-width: 100%;
+            position: relative;
+        }
+        .carousel-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            /* cap max-height for desktop */
+            max-height: 620px;
+        }
+        /* Gradient overlay so text stays readable */
+        .carousel-slide::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(15,23,42,0.25) 0%, rgba(15,23,42,0.6) 100%);
+            pointer-events: none;
+        }
+
+        /* Caption */
+        .slide-caption {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            padding: 1.5rem 2rem 2rem;
+            color: #fff;
+        }
+        .slide-caption h2 {
+            font-size: clamp(1.1rem, 3vw, 1.8rem);
+            font-weight: 800;
+            line-height: 1.3;
+            text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+        .slide-caption p {
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            margin-top: 0.35rem;
+            opacity: 0.85;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.4);
+        }
+
+        /* Arrows */
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 20;
+            background: rgba(30, 64, 175, 0.7);
+            border: none;
+            color: #fff;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+            backdrop-filter: blur(4px);
+        }
+        .carousel-btn:hover { background: rgba(30, 64, 175, 1); }
+        .carousel-btn.prev { left: 16px; }
+        .carousel-btn.next { right: 16px; }
+
+        /* Dots */
+        .carousel-dots {
+            position: absolute;
+            bottom: 14px;
+            right: 20px;
+            z-index: 20;
+            display: flex;
+            gap: 8px;
+        }
+        .carousel-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.45);
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .carousel-dot.active {
+            background: #06B6D4;
+            transform: scale(1.3);
+        }
+
+        /* ── Section cards ──────────────────────────────────── */
+        .resource-card {
+            background: #fff;
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 20px rgba(30, 64, 175, 0.08);
+            border: 1px solid #e2e8f0;
+            transition: transform 0.25s, box-shadow 0.25s;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .resource-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 32px rgba(30, 64, 175, 0.15);
+        }
+        .card-header {
+            padding: 1.75rem 1.75rem 1rem;
+            flex: 1;
+        }
+        .card-footer {
+            padding: 1rem 1.75rem 1.5rem;
+        }
+        .tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+            margin-bottom: 0.75rem;
+        }
+
+        /* ── Nav ────────────────────────────────────────────── */
+        .top-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(30, 64, 175, 0.97);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+        }
+
+        /* ── Stats bar ──────────────────────────────────────── */
+        .stat-item {
+            text-align: center;
+            padding: 1.5rem 1rem;
+        }
+        .stat-number {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        /* ── Responsive util ────────────────────────────────── */
+        @media (max-width: 640px) {
+            .carousel-btn { width: 34px; height: 34px; font-size: 1rem; }
+            .slide-caption { padding: 1rem 1rem 1.25rem; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- ════ NAV ════════════════════════════════════════════ -->
+    <nav class="top-nav text-white py-4 px-6 md:px-12 flex justify-between items-center">
+        <a href="index.html" class="text-xl font-extrabold tracking-wide flex items-center gap-2">
+            <span class="text-[#06B6D4]">✦</span> AI 轉型初步規劃
+        </a>
+        <div class="hidden md:flex space-x-6 text-sm font-semibold">
+            <a href="#resources" class="hover:text-[#06B6D4] transition">資源導覽</a>
+            <a href="ai_digital_transformation.html" class="hover:text-[#06B6D4] transition">數碼轉型計畫</a>
+            <a href="ngo_ai_blueprint.html" class="hover:text-[#06B6D4] transition">AI 應用藍圖</a>
+        </div>
+        <!-- Mobile hamburger placeholder -->
+        <button id="mobileMenuBtn" class="md:hidden flex flex-col gap-1.5 p-1" aria-label="選單">
+            <span class="block w-6 h-0.5 bg-white"></span>
+            <span class="block w-6 h-0.5 bg-white"></span>
+            <span class="block w-6 h-0.5 bg-white"></span>
+        </button>
+    </nav>
+
+    <!-- Mobile menu -->
+    <div id="mobileMenu" class="hidden md:hidden bg-[#1E40AF] text-white px-6 py-4 space-y-3 text-sm font-semibold">
+        <a href="#resources" class="block hover:text-[#06B6D4]" onclick="closeMobileMenu()">資源導覽</a>
+        <a href="ai_digital_transformation.html" class="block hover:text-[#06B6D4]">數碼轉型計畫</a>
+        <a href="ngo_ai_blueprint.html" class="block hover:text-[#06B6D4]">AI 應用藍圖</a>
+    </div>
+
+    <!-- ════ HERO CAROUSEL ═══════════════════════════════════ -->
+    <section class="hero-carousel" aria-label="精選幻燈片">
+        <div class="carousel-track" id="carouselTrack">
+
+            <!-- Slide 1 -->
+            <div class="carousel-slide">
+                <img src="1.png" alt="從單向助手到協作夥伴：以科技贖回服務溫度" loading="eager">
+                <div class="slide-caption">
+                    <h2>從單向助手到協作夥伴</h2>
+                    <p>社會福利機構應用 GenAI 與 Agentic AI 策略藍圖</p>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="carousel-slide">
+                <img src="2.png" alt="技術範式轉移：從「生成內容」到「自主執行」" loading="lazy">
+                <div class="slide-caption">
+                    <h2>技術範式轉移：從「生成內容」到「自主執行」</h2>
+                    <p>GenAI 與 Agentic AI 的角色定位、交互決策與系統集成對比</p>
+                </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="carousel-slide">
+                <img src="3.png" alt="破解內部摩擦力：重塑跨部門營運骨幹" loading="lazy">
+                <div class="slide-caption">
+                    <h2>破解內部摩擦力：重塑跨部門營運骨幹</h2>
+                    <p>人事、財務、採購、IT 全面 AI 自動化</p>
+                </div>
+            </div>
+
+            <!-- Slide 4 -->
+            <div class="carousel-slide">
+                <img src="4.png" alt="贖回被埋沒的人性關懷" loading="lazy">
+                <div class="slide-caption">
+                    <h2>贖回被埋沒的人性關懷</h2>
+                    <p>讓機器承擔計算，讓人類專注共情</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Arrows -->
+        <button class="carousel-btn prev" id="prevBtn" aria-label="上一張">&#8592;</button>
+        <button class="carousel-btn next" id="nextBtn" aria-label="下一張">&#8594;</button>
+
+        <!-- Dots -->
+        <div class="carousel-dots" id="carouselDots">
+            <button class="carousel-dot active" data-index="0" aria-label="幻燈片 1"></button>
+            <button class="carousel-dot" data-index="1" aria-label="幻燈片 2"></button>
+            <button class="carousel-dot" data-index="2" aria-label="幻燈片 3"></button>
+            <button class="carousel-dot" data-index="3" aria-label="幻燈片 4"></button>
+        </div>
+    </section>
+
+    <!-- ════ STATS BAR ═══════════════════════════════════════ -->
+    <div class="bg-gradient-to-r from-[#1E40AF] to-[#0e7490] text-white">
+        <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 divide-x divide-white/20">
+            <div class="stat-item">
+                <div class="stat-number text-[#06B6D4]">▼ 7%</div>
+                <div class="text-xs font-semibold mt-1 opacity-80">政府恆常開支削減</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number text-[#F97316]">40%</div>
+                <div class="text-xs font-semibold mt-1 opacity-80">行政時間可節省</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number text-[#10B981]">24/7</div>
+                <div class="text-xs font-semibold mt-1 opacity-80">智能分流服務</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number text-[#8B5CF6]">3</div>
+                <div class="text-xs font-semibold mt-1 opacity-80">安全治理防線</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ════ INTRO ═══════════════════════════════════════════ -->
+    <section class="max-w-4xl mx-auto px-6 pt-16 pb-8 text-center">
+        <span class="inline-block bg-[#dbeafe] text-[#1E40AF] text-xs font-bold tracking-widest px-4 py-1.5 rounded-full mb-5 uppercase">香港社福界 AI 轉型初步規劃資源庫</span>
+        <h1 class="text-3xl md:text-5xl font-extrabold text-[#1e293b] mb-6 leading-tight">
+            以科技效率<br>
+            <span style="background: linear-gradient(to right, #1E40AF, #8B5CF6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">贖回人性關懷</span>
+        </h1>
+        <p class="text-lg text-gray-600 leading-relaxed max-w-2xl mx-auto">
+            在「資源遞減」與「需求遞增」的夾縫中，GenAI 與 Agentic AI 為前線社工提供了釋放行政負擔的關鍵路徑。本中心整合兩份深度研究，協助機構領袖與前線同工理解並落地 AI 轉型策略。
+        </p>
+    </section>
+
+    <!-- ════ RESOURCE CARDS ═══════════════════════════════════ -->
+    <section id="resources" class="max-w-5xl mx-auto px-6 py-12">
+        <h2 class="text-2xl font-bold text-center text-[#1e293b] mb-10">精選研究資源</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+            <!-- Card 1: AI Task Force / Digital Transformation -->
+            <div class="resource-card">
+                <div class="h-2 bg-gradient-to-r from-[#1E40AF] to-[#06B6D4]"></div>
+                <div class="card-header">
+                    <span class="tag bg-[#dbeafe] text-[#1E40AF]">實戰策略計畫</span>
+                    <h3 class="text-xl font-bold text-[#1e293b] mb-3 leading-snug">
+                        機構數碼轉型與服務範式轉移
+                    </h3>
+                    <p class="text-gray-600 text-sm leading-relaxed mb-4">
+                        針對前線服務、後勤支援及治理架構的全方位 AI 轉型計畫。涵蓋各服務線文書工時分析、Agentic AI 落地場景，以及三層安全治理防線與首六個月行動藍圖。
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-xs bg-[#f0fdf4] text-[#15803d] px-2.5 py-1 rounded-full font-medium">前線轉型</span>
+                        <span class="text-xs bg-[#fff7ed] text-[#c2410c] px-2.5 py-1 rounded-full font-medium">後勤自動化</span>
+                        <span class="text-xs bg-[#f5f3ff] text-[#6d28d9] px-2.5 py-1 rounded-full font-medium">治理框架</span>
+                        <span class="text-xs bg-[#ecfeff] text-[#0e7490] px-2.5 py-1 rounded-full font-medium">行動路線圖</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="ai_digital_transformation.html"
+                       class="block w-full text-center bg-[#1E40AF] hover:bg-[#1e3a8a] text-white font-semibold py-3 px-6 rounded-xl transition duration-200">
+                        閱讀完整計畫 →
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card 2: NGO AI Blueprint -->
+            <div class="resource-card">
+                <div class="h-2 bg-gradient-to-r from-[#546a7b] to-[#7e929f]"></div>
+                <div class="card-header">
+                    <span class="tag bg-[#f1f5f9] text-[#475569]">深度研究報告</span>
+                    <h3 class="text-xl font-bold text-[#1e293b] mb-3 leading-snug">
+                        GenAI 與 Agentic AI 應用發展藍圖
+                    </h3>
+                    <p class="text-gray-600 text-sm leading-relaxed mb-4">
+                        深入剖析生成式 AI 與代理型 AI 的技術原理與能力邊界，結合社福機構實務場景（個案紀錄、24/7 分流代理、跨領域資源配對），並涵蓋風險評估雷達圖及系統化員工培訓方案。
+                    </p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="text-xs bg-[#f1f5f9] text-[#475569] px-2.5 py-1 rounded-full font-medium">技術深析</span>
+                        <span class="text-xs bg-[#fff7ed] text-[#c2410c] px-2.5 py-1 rounded-full font-medium">風險評估</span>
+                        <span class="text-xs bg-[#f0fdf4] text-[#15803d] px-2.5 py-1 rounded-full font-medium">應用場景</span>
+                        <span class="text-xs bg-[#fdf2f8] text-[#9d174d] px-2.5 py-1 rounded-full font-medium">培訓方案</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="ngo_ai_blueprint.html"
+                       class="block w-full text-center bg-[#546a7b] hover:bg-[#3b4d5b] text-white font-semibold py-3 px-6 rounded-xl transition duration-200">
+                        閱讀研究報告 →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════ KEY CONCEPTS ════════════════════════════════════ -->
+    <section class="bg-gradient-to-br from-[#f8fafc] to-[#e0f2fe] py-16 px-6">
+        <div class="max-w-5xl mx-auto">
+            <h2 class="text-2xl font-bold text-center text-[#1e293b] mb-3">核心概念速覽</h2>
+            <p class="text-center text-gray-500 mb-10 max-w-xl mx-auto text-sm">了解兩種 AI 範式的核心差異，找準機構所需的介入層次</p>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- GenAI -->
+                <div class="bg-white rounded-2xl p-7 shadow-sm border border-[#e0f2fe]">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-4 h-4 rounded bg-[#06B6D4]"></div>
+                        <h3 class="text-lg font-bold text-[#1e293b]">生成式 AI (GenAI)</h3>
+                    </div>
+                    <ul class="space-y-2.5 text-sm text-gray-600">
+                        <li class="flex items-start gap-2">
+                            <span class="text-[#06B6D4] font-bold mt-0.5">▪</span>
+                            <span><strong>角色定位：</strong>高效率行政助理，被動回應指令</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-[#06B6D4] font-bold mt-0.5">▪</span>
+                            <span><strong>強項：</strong>文書生成、摘要、翻譯、創意文案</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-[#06B6D4] font-bold mt-0.5">▪</span>
+                            <span><strong>限制：</strong>需要詳細 Prompt，無法主動執行跨系統操作</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Agentic AI -->
+                <div class="bg-white rounded-2xl p-7 shadow-sm border border-[#ede9fe]">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-4 h-4 rounded bg-[#8B5CF6]"></div>
+                        <h3 class="text-lg font-bold text-[#1e293b]">代理型 AI (Agentic AI)</h3>
+                    </div>
+                    <ul class="space-y-2.5 text-sm text-gray-600">
+                        <li class="flex items-start gap-2">
+                            <span class="text-[#8B5CF6] font-bold mt-0.5">▪</span>
+                            <span><strong>角色定位：</strong>自主執行夥伴，具備感知、推理、行動能力</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-[#8B5CF6] font-bold mt-0.5">▪</span>
+                            <span><strong>強項：</strong>跨系統協調、多任務並行、24/7 自動分流</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="text-[#8B5CF6] font-bold mt-0.5">▪</span>
+                            <span><strong>關鍵原則：</strong>Human-in-the-loop，最終決策權仍在人</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ════ FOOTER ═══════════════════════════════════════════ -->
+    <footer class="bg-[#1e293b] text-gray-400 py-10 text-center text-sm">
+        <p class="text-base font-semibold text-white mb-2">AI 轉型初步規劃</p>
+        <p>AI 時代的到來並非要讓機構變得去人性化，而是透過科技效率贖回被行政埋沒的人性關懷。</p>
+        <p class="mt-3 text-xs opacity-60">© 2026 AI 轉型初步規劃. 所有內容僅供研究與參考用途。</p>
+    </footer>
+
+    <!-- ════ CAROUSEL SCRIPT ══════════════════════════════════ -->
+    <script>
+        (function() {
+            const track = document.getElementById('carouselTrack');
+            const slides = track.querySelectorAll('.carousel-slide');
+            const dots   = document.querySelectorAll('.carousel-dot');
+            const total  = slides.length;
+            let current  = 0;
+            let timer;
+
+            function goTo(index) {
+                current = (index + total) % total;
+                track.style.transform = `translateX(-${current * 100}%)`;
+                dots.forEach((d, i) => d.classList.toggle('active', i === current));
+            }
+
+            function startAuto() {
+                clearInterval(timer);
+                timer = setInterval(() => goTo(current + 1), 4500);
+            }
+
+            document.getElementById('prevBtn').addEventListener('click', () => { goTo(current - 1); startAuto(); });
+            document.getElementById('nextBtn').addEventListener('click', () => { goTo(current + 1); startAuto(); });
+            dots.forEach(d => d.addEventListener('click', () => { goTo(+d.dataset.index); startAuto(); }));
+
+            // Pause on hover
+            const hero = document.querySelector('.hero-carousel');
+            hero.addEventListener('mouseenter', () => clearInterval(timer));
+            hero.addEventListener('mouseleave', () => startAuto());
+
+            // Touch / swipe
+            let touchStartX = 0;
+            track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+            track.addEventListener('touchend', e => {
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(dx) > 40) { goTo(dx < 0 ? current + 1 : current - 1); startAuto(); }
+            }, { passive: true });
+
+            startAuto();
+        })();
+
+        // Mobile menu
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        });
+        function closeMobileMenu() {
+            document.getElementById('mobileMenu').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>

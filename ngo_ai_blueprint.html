@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-HK" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NGO AI 應用發展藍圖 | AI 轉型初步規劃</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neutral: {
+                            50: '#fcfbf9',
+                            100: '#f4f1eb',
+                            200: '#e6dfd3',
+                            800: '#4a443b',
+                            900: '#332f29',
+                        },
+                        accent: {
+                            light: '#7e929f',
+                            DEFAULT: '#546a7b',
+                            dark: '#3b4d5b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"Segoe UI"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f8fafc; color: #1e293b; font-family: 'Segoe UI', 'Noto Sans TC', system-ui, sans-serif; }
+        .tab-active { border-bottom: 2px solid #546a7b; color: #546a7b; font-weight: bold; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container { height: 450px; }
+        }
+        
+        .agent-flow-step { transition: all 0.3s ease; }
+        .agent-flow-step.active { background-color: #1E40AF; color: white; transform: scale(1.05); }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Chosen Palette: Warm Neutrals & Muted Slate Blue (Harmony and Professionalism for NGO sector) -->
+    <!-- Application Structure Plan: The SPA is structured as an interactive executive summary. It uses a sticky top navigation to guide users through 5 logical sections: 1. Overview (Context setting), 2. Paradigm Shift (Directly addressing the request to expand on Agentic AI vs GenAI), 3. Scenarios (Interactive cards for practical application), 4. Limitations (Data visualization of risks), 5. Training Program (Addressing the second prompt requirement with an interactive curriculum grid). This dashboard-like flow allows stakeholders to digest complex AI concepts incrementally. -->
+    <!-- Visualization & Content Choices: 
+         1. Paradigm Shift (Agentic AI): Uses an interactive step-by-step CSS/JS animation instead of SVG/Mermaid to demonstrate autonomous workflows. Goal: Inform & Educate. 
+         2. Scenarios: Uses clickable interactive cards to keep the UI clean while offering depth. Goal: Organize.
+         3. Efficiency Chart: Chart.js Bar Chart comparing Manual vs GenAI vs Agentic AI hours. Goal: Compare.
+         4. Risk Radar: Chart.js Radar Chart visualizing multi-dimensional limitations. Goal: Relationships/Compare.
+         5. Training Grid: Interactive hover grid mapping modules to skill levels. Goal: Organize. 
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <nav class="fixed top-0 w-full bg-[#1E40AF] text-white shadow-lg z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <a href="index.html" class="text-lg font-extrabold tracking-wide flex items-center gap-2">
+                    <span class="text-[#06B6D4]">✦</span> AI 轉型初步規劃
+                </a>
+                <div class="hidden md:flex items-center space-x-5 text-sm font-medium">
+                    <a href="index.html" class="hover:text-[#06B6D4] transition opacity-70 hover:opacity-100">← 返回首頁</a>
+                    <a href="#overview" class="hover:text-[#06B6D4] transition">研究概述</a>
+                    <a href="#agentic" class="hover:text-[#06B6D4] transition">Agentic AI 深度解析</a>
+                    <a href="#scenarios" class="hover:text-[#06B6D4] transition">應用場景</a>
+                    <a href="#limitations" class="hover:text-[#06B6D4] transition">限制與風險</a>
+                    <a href="#training" class="hover:text-[#06B6D4] transition">培訓指南</a>
+                    <a href="ai_digital_transformation.html" class="bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg transition">數碼轉型計畫</a>
+                </div>
+                <button id="mobileMenuBtn" class="md:hidden flex flex-col gap-1.5 p-1" aria-label="選單">
+                    <span class="block w-6 h-0.5 bg-white"></span>
+                    <span class="block w-6 h-0.5 bg-white"></span>
+                    <span class="block w-6 h-0.5 bg-white"></span>
+                </button>
+            </div>
+        </div>
+        <div id="mobileMenu" class="hidden md:hidden bg-[#1e3a8a] px-6 py-3 space-y-2 text-sm font-medium">
+            <a href="index.html" class="block py-1 hover:text-[#06B6D4]">← 返回首頁</a>
+            <a href="#overview" class="block py-1 hover:text-[#06B6D4]" onclick="closeMobileMenu()">研究概述</a>
+            <a href="#agentic" class="block py-1 hover:text-[#06B6D4]" onclick="closeMobileMenu()">Agentic AI 深度解析</a>
+            <a href="#scenarios" class="block py-1 hover:text-[#06B6D4]" onclick="closeMobileMenu()">應用場景</a>
+            <a href="#limitations" class="block py-1 hover:text-[#06B6D4]" onclick="closeMobileMenu()">限制與風險</a>
+            <a href="#training" class="block py-1 hover:text-[#06B6D4]" onclick="closeMobileMenu()">培訓指南</a>
+            <a href="ai_digital_transformation.html" class="block py-1 hover:text-[#06B6D4]">數碼轉型計畫</a>
+        </div>
+    </nav>
+
+    <main class="pt-24 pb-16">
+        <section id="overview" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
+            <div class="text-center mb-12 fade-in">
+                <h1 class="text-3xl md:text-5xl font-bold text-[#1e293b] mb-6 leading-tight">
+                    香港社會福利機構<br>
+                    <span style="background: linear-gradient(to right, #1E40AF, #8B5CF6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">GenAI 與 Agentic AI</span> 應用發展藍圖
+                </h1>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    本計畫旨在探討生成式人工智能（GenAI）及代理型人工智能（Agentic AI）在香港社福界的應用潛力。我們不僅關注 AI 如何協助文書處理，更著重於 <strong>Agentic AI</strong> 如何自主串聯工作流，提升前線社工的服務量能，同時確立完善的員工培訓體系與風險管理機制。
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-[#e0f2fe] border-t-4 border-t-[#1E40AF] text-center">
+                    <div class="text-4xl mb-3">⏱️</div>
+                    <h3 class="text-xl font-bold mb-2 text-[#1e293b]">釋放前線工時</h3>
+                    <p class="text-gray-600 text-sm">預計可減少 30-40% 行政及重複性文書工作，讓社工專注於以人為本的輔導與關懷。</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-[#e0f2fe] border-t-4 border-t-[#06B6D4] text-center">
+                    <div class="text-4xl mb-3">🤖</div>
+                    <h3 class="text-xl font-bold mb-2 text-[#1e293b]">服務自動化升級</h3>
+                    <p class="text-gray-600 text-sm">透過 Agentic AI 構建 24/7 初步分流與資源配對系統，縮短服務使用者的輪候與配對時間。</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-[#e0f2fe] border-t-4 border-t-[#8B5CF6] text-center">
+                    <div class="text-4xl mb-3">📚</div>
+                    <h3 class="text-xl font-bold mb-2 text-[#1e293b]">系統化人才培訓</h3>
+                    <p class="text-gray-600 text-sm">建立從 AI 素養到提示詞工程，再到 AI 倫理的完整社工培訓架構，消弭數位落差。</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="agentic" class="bg-slate-50 py-16 mb-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-center mb-4">從 GenAI 到 Agentic AI 的典範轉移</h2>
+                <p class="text-center text-neutral-800 max-w-2xl mx-auto mb-10">
+                    在社福領域，僅具備對話能力的 GenAI 已經不夠。未來的趨勢是具備自主規劃、執行與工具調用能力的 <strong>Agentic AI（代理型人工智能）</strong>。
+                </p>
+
+                <div class="flex justify-center mb-8 border-b border-neutral-200">
+                    <button id="tab-genai" class="px-6 py-3 text-lg tab-active transition" onclick="switchTechTab('genai')">傳統 GenAI</button>
+                    <button id="tab-agentic" class="px-6 py-3 text-lg text-neutral-800 transition" onclick="switchTechTab('agentic')">Agentic AI (代理型)</button>
+                </div>
+
+                <div id="content-genai" class="bg-white p-8 rounded-xl shadow-sm border border-neutral-200 fade-in">
+                    <h3 class="text-xl font-bold text-accent-dark mb-4">被動的內容生成者 (Passive Generator)</h3>
+                    <p class="mb-6 text-neutral-800">運作模式：依賴社工輸入極為詳細的指令（Prompt），AI 僅作單一任務的回覆。無法主動查閱機構內部資料庫，也無法自行執行下一步動作。</p>
+                    <div class="flex flex-col md:flex-row items-center gap-4 bg-neutral-50 p-6 rounded-lg">
+                        <div class="text-center p-4 bg-white rounded border border-neutral-200 w-full md:w-1/3">
+                            <span class="block text-2xl mb-2">👤</span>
+                            <span class="text-sm font-bold">社工輸入指令</span>
+                            <span class="text-xs text-neutral-800 block mt-1">「幫我寫一封活動邀請信」</span>
+                        </div>
+                        <div class="text-2xl text-neutral-300">➡️</div>
+                        <div class="text-center p-4 bg-white rounded border border-neutral-200 w-full md:w-1/3">
+                            <span class="block text-2xl mb-2">🧠</span>
+                            <span class="text-sm font-bold">GenAI 生成文字</span>
+                        </div>
+                        <div class="text-2xl text-neutral-300">➡️</div>
+                        <div class="text-center p-4 bg-white rounded border border-neutral-200 w-full md:w-1/3">
+                            <span class="block text-2xl mb-2">📄</span>
+                            <span class="text-sm font-bold">社工手動複製、發送</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="content-agentic" class="bg-white p-8 rounded-xl shadow-sm border border-neutral-200 hidden">
+                    <h3 class="text-xl font-bold text-accent-dark mb-4">主動的任務執行者 (Autonomous Task Executor)</h3>
+                    <p class="mb-6 text-neutral-800">運作模式：給予宏觀目標後，Agentic AI 具備「感知 (Perception) -> 規劃 (Planning) -> 行動 (Action)」的能力。它能調用外部 API（如社福機構的 CRM 系統、政府資源網），甚至與其他 AI Agent 協作完成複雜工作流。</p>
+                    
+                    <div class="bg-neutral-50 p-6 rounded-lg relative">
+                        <div class="absolute top-4 right-4 text-xs bg-accent text-white px-2 py-1 rounded">動態工作流展示</div>
+                        <div class="flex flex-col gap-3" id="agent-flow-container">
+                            <div class="agent-flow-step p-4 bg-white rounded border border-neutral-200 flex items-center gap-4 active" id="step-1">
+                                <span class="text-2xl">📥</span>
+                                <div>
+                                    <h4 class="font-bold text-sm">1. 觸發與感知</h4>
+                                    <p class="text-xs">系統收到長者照顧者的緊急求助電郵。</p>
+                                </div>
+                            </div>
+                            <div class="text-center text-accent text-xl py-1">↓</div>
+                            <div class="agent-flow-step p-4 bg-white rounded border border-neutral-200 flex items-center gap-4" id="step-2">
+                                <span class="text-2xl">🗺️</span>
+                                <div>
+                                    <h4 class="font-bold text-sm">2. 規劃與拆解任務 (Agent 思考中)</h4>
+                                    <p class="text-xs">判斷緊急程度 -> 查詢附近暫託中心空缺 -> 擬定回覆策略。</p>
+                                </div>
+                            </div>
+                            <div class="text-center text-accent text-xl py-1">↓</div>
+                            <div class="agent-flow-step p-4 bg-white rounded border border-neutral-200 flex items-center gap-4" id="step-3">
+                                <span class="text-2xl">⚙️</span>
+                                <div>
+                                    <h4 class="font-bold text-sm">3. 執行與工具調用 (Tool Use)</h4>
+                                    <p class="text-xs">透過 API 連接內部資料庫，鎖定 3 個可用床位；同時生成安撫性質的回覆草稿。</p>
+                                </div>
+                            </div>
+                            <div class="text-center text-accent text-xl py-1">↓</div>
+                            <div class="agent-flow-step p-4 bg-white rounded border border-neutral-200 flex items-center gap-4" id="step-4">
+                                <span class="text-2xl">👩‍💼</span>
+                                <div>
+                                    <h4 class="font-bold text-sm">4. 人機協作 (Human-in-the-loop)</h4>
+                                    <p class="text-xs">將分析報告與草稿推送給當值社工，社工點擊「確認」即可完成預約與回覆。</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-6 text-center">
+                            <button class="bg-accent hover:bg-accent-dark text-white px-4 py-2 rounded text-sm transition" onclick="runAgentSimulation()">▶ 播放 Agent 運行模擬</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="scenarios" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-20">
+            <h2 class="text-2xl md:text-3xl font-bold text-center mb-10">社福機構實務應用場景</h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-1 flex flex-col gap-3">
+                    <button class="text-left p-4 rounded-lg border-2 border-accent bg-neutral-50 transition" onclick="loadScenario(0)" id="btn-scen-0">
+                        <h4 class="font-bold text-lg">📝 個案紀錄與摘要 (GenAI)</h4>
+                        <p class="text-sm text-neutral-800 mt-1">輔導面談後的語音轉文字及結構化摘要。</p>
+                    </button>
+                    <button class="text-left p-4 rounded-lg border-2 border-transparent bg-white hover:bg-neutral-50 transition" onclick="loadScenario(1)" id="btn-scen-1">
+                        <h4 class="font-bold text-lg">💡 活動企劃與提案 (GenAI)</h4>
+                        <p class="text-sm text-neutral-800 mt-1">腦力激盪、草擬資助計劃書及宣傳文案。</p>
+                    </button>
+                    <button class="text-left p-4 rounded-lg border-2 border-transparent bg-white hover:bg-neutral-50 transition" onclick="loadScenario(2)" id="btn-scen-2">
+                        <h4 class="font-bold text-lg">🔍 24/7 智能分流代理 (Agentic)</h4>
+                        <p class="text-sm text-neutral-800 mt-1">自主評估求助者風險等級並分配資源。</p>
+                    </button>
+                    <button class="text-left p-4 rounded-lg border-2 border-transparent bg-white hover:bg-neutral-50 transition" onclick="loadScenario(3)" id="btn-scen-3">
+                        <h4 class="font-bold text-lg">💰 財務與報銷代理 (Agentic)</h4>
+                        <p class="text-sm text-neutral-800 mt-1">自動處理員工報銷審核、費用分類及財務報表生成。</p>
+                    </button>
+                </div>
+                
+                <div class="lg:col-span-2 bg-white p-8 rounded-xl shadow-sm border border-neutral-200 min-h-[400px]">
+                    <div id="scenario-content" class="fade-in">
+                        <div class="inline-block px-3 py-1 bg-neutral-200 text-sm rounded-full mb-4">基礎生成式 AI 應用</div>
+                        <h3 class="text-2xl font-bold mb-4">個案紀錄與摘要自動化</h3>
+                        <p class="text-neutral-800 mb-6">社工每日需耗費大量時間撰寫面談紀錄。利用 GenAI，社工可將面談的脫敏語音或重點筆記輸入系統，AI 將根據機構規定的格式（如 SOAP 格式）自動生成結構化的個案紀錄。</p>
+                        
+                        <h4 class="font-bold text-accent-dark mb-2">效益分析：</h4>
+                        <ul class="list-disc pl-5 text-neutral-800 mb-6 space-y-1">
+                            <li>撰寫單份紀錄時間由 30 分鐘縮減至 5 分鐘。</li>
+                            <li>確保紀錄格式統一，便於後續督導查閱。</li>
+                        </ul>
+
+                        <div class="bg-neutral-50 p-4 rounded border border-neutral-200">
+                            <h4 class="font-bold text-sm text-neutral-900 mb-2">操作範例 (Prompt)：</h4>
+                            <code class="text-xs text-accent-dark block mb-2">「請將以下重點筆記轉換為 SOAP (Subjective, Objective, Assessment, Plan) 格式的社工紀錄，語氣需保持專業客觀...」</code>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="limitations" class="bg-slate-50 py-16 mb-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-4">應用限制與潛在風險分析</h2>
+                    <p class="text-neutral-800 max-w-2xl mx-auto">導入 AI 並非毫無代價。社福機構在處理敏感個人資料及面對脆弱群體時，必須嚴格評估以下維度的風險，並建立內部治理指引（AI Governance）。</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <div class="chart-container">
+                            <canvas id="riskRadarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="space-y-6">
+                        <div class="bg-white p-5 rounded-lg border-l-4 border-red-400 shadow-sm">
+                            <h4 class="font-bold text-lg mb-1">私隱與資料安全 (Privacy)</h4>
+                            <p class="text-sm text-neutral-800">社福機構掌握大量高度敏感資料。將未經脫敏的案主資料輸入公共 LLM（如 ChatGPT）將嚴重違反私隱條例。必須部署本地端模型或簽訂企業級保密協議。</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg border-l-4 border-yellow-500 shadow-sm">
+                            <h4 class="font-bold text-lg mb-1">倫理與演算法偏見 (Ethics & Bias)</h4>
+                            <p class="text-sm text-neutral-800">AI 的訓練數據可能包含社會偏見。若 Agentic AI 負責資源分配，可能會對特定弱勢群體（如少數族裔）產生歧視性判斷。社工必須保持「人在迴路 (Human-in-the-loop)」的最終決定權。</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg border-l-4 border-accent shadow-sm">
+                            <h4 class="font-bold text-lg mb-1">數位落差與員工抗拒 (Digital Divide)</h4>
+                            <p class="text-sm text-neutral-800">資深前線員工可能對新技術產生恐懼或抗拒。若缺乏適當培訓，將導致機構內部出現「懂 AI 與不懂 AI」的兩極化落差。</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-lg border-l-4 border-neutral-400 shadow-sm">
+                            <h4 class="font-bold text-lg mb-1">過度依賴與同理心流失 (Empathy Loss)</h4>
+                            <p class="text-sm text-neutral-800">社會工作核心在於「人與人的連結」。若過度依賴 AI 生成同理心對話，可能讓服務變得機械化，削弱專業關係的建立。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-16 text-center">
+                    <h3 class="text-xl font-bold mb-6">不同模式下的預期工時節省對比</h3>
+                    <div class="chart-container">
+                        <canvas id="efficiencyBarChart"></canvas>
+                    </div>
+                    <p class="text-xs text-neutral-500 mt-4">*模擬數據：基於每位社工每週 44 小時工時計算</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="training" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-2xl md:text-3xl font-bold mb-4">社福界 AI 人才培訓方向及內容</h2>
+                <p class="text-neutral-800 max-w-2xl mx-auto">為應對 Agentic AI 的到來，機構不能只教「如何使用 ChatGPT」，必須建立分階段、系統化的培訓架構，賦能同工成為「AI 協同工作者」。</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                
+                <div class="bg-white border border-neutral-200 rounded-xl overflow-hidden hover:shadow-md transition">
+                    <div class="bg-neutral-200 p-4 text-center">
+                        <span class="text-3xl mb-2 block">🌱</span>
+                        <h3 class="font-bold text-lg">階段一：基礎素養 (Awareness)</h3>
+                        <p class="text-xs text-neutral-800">適用對象：全體員工</p>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-3 text-sm text-neutral-800">
+                            <li class="flex items-start gap-2">
+                                <span class="text-accent">▪</span>
+                                <div><strong>AI 原理科普：</strong>了解 GenAI 的運作邏輯與能力邊界。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-accent">▪</span>
+                                <div><strong>資訊安全與脫敏：</strong>學習如何處理個案資料，辨識什麼可以/不可以輸入 AI。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-accent">▪</span>
+                                <div><strong>預防幻覺 (Hallucination)：</strong>學習批判性思考，不盲目相信 AI 輸出的內容。</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-accent rounded-xl overflow-hidden shadow-md transform md:-translate-y-2 relative">
+                    <div class="absolute top-0 right-0 bg-accent text-white text-xs px-2 py-1 rounded-bl">核心技能</div>
+                    <div class="bg-accent/10 p-4 text-center border-b border-accent/20">
+                        <span class="text-3xl mb-2 block">💬</span>
+                        <h3 class="font-bold text-lg text-accent-dark">階段二：提示詞工程 (Prompting)</h3>
+                        <p class="text-xs text-neutral-800">適用對象：前線社工、行政人員</p>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-3 text-sm text-neutral-800">
+                            <li class="flex items-start gap-2">
+                                <span class="text-accent">▪</span>
+                                <div><strong>社福專屬 Prompt 框架：</strong>學習使用 Role-Task-Format 框架撰寫精準指令。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-accent">▪</span>
+                                <div><strong>文書自動化實作：</strong>實習撰寫提案、社交媒體文案、活動總結等。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-accent">▪</span>
+                                <div><strong>對話引導技巧：</strong>利用 AI 進行輔導沙盤推演與角色扮演訓練。</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-neutral-200 rounded-xl overflow-hidden hover:shadow-md transition">
+                    <div class="bg-neutral-800 text-white p-4 text-center">
+                        <span class="text-3xl mb-2 block">🧩</span>
+                        <h3 class="font-bold text-lg">階段三：Agent 構建與治理</h3>
+                        <p class="text-xs text-neutral-300">適用對象：管理層、IT 及創新專員</p>
+                    </div>
+                    <div class="p-6">
+                        <ul class="space-y-3 text-sm text-neutral-800">
+                            <li class="flex items-start gap-2">
+                                <span class="text-accent">▪</span>
+                                <div><strong>無程式碼 Agent 工具：</strong>學習使用 Coze, Dify 等平台建立專屬機構的 Agent。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-accent">▪</span>
+                                <div><strong>工作流設計與串接：</strong>識別機構痛點，設計從觸發到執行的自動化工作流。</div>
+                            </li>
+                            <li class="flex items-start gap-2">
+                                <span class="text-accent">▪</span>
+                                <div><strong>AI 倫理委員會建立：</strong>制定內部 AI 審核機制與風險應對方案。</div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-[#1e293b] text-gray-400 py-8 mt-12 text-center text-sm">
+        <p>© 2026 AI 轉型初步規劃. 本頁面內容僅供展示與概念驗證。</p>
+        <p class="mt-3"><a href="index.html" class="text-[#06B6D4] hover:underline">← 返回 AI 轉型初步規劃首頁</a></p>
+    </footer>
+
+    <script>
+        const scenariosData = [
+            {
+                tag: "基礎生成式 AI 應用",
+                title: "個案紀錄與摘要自動化",
+                desc: "社工每日需耗費大量時間撰寫面談紀錄。利用 GenAI，社工可將面談的脫敏語音或重點筆記輸入系統，AI 將根據機構規定的格式（如 SOAP 格式）自動生成結構化的個案紀錄。",
+                benefits: ["撰寫單份紀錄時間由 30 分鐘縮減至 5 分鐘。","確保紀錄格式統一，便於後續督導查閱。"],
+                prompt: "「請將以下重點筆記轉換為 SOAP (Subjective, Objective, Assessment, Plan) 格式的社工紀錄，語氣需保持專業客觀...」"
+            },
+            {
+                tag: "基礎生成式 AI 應用",
+                title: "活動企劃與宣傳提案",
+                desc: "籌備小組或社區活動時，需撰寫計劃書以申請資助。GenAI 能夠根據社工提供的服務對象特徵和活動目標，快速生成多個活動點子，並草擬計劃書及社交媒體宣傳文案。",
+                benefits: ["突破創意瓶頸，提供多元視角。","大幅縮短文書準備期，讓社工有更多時間接觸服務使用者。"],
+                prompt: "「我正在為 65 歲以上獨居長者設計一個為期四節的防騙小組。請提供三個創新的小組名稱，並幫我草擬第一節活動的流程表...」"
+            },
+            {
+                tag: "進階 Agentic AI 應用",
+                title: "24/7 智能分流與危機初步評估代理",
+                desc: "傳統熱線或網上查詢往往需等待辦公時間。部署一個具備專業知識庫的 Agentic AI，能在任何時間接收求助訊息，通過多輪對話自主收集關鍵資訊，並進行初步的風險等級評估。",
+                benefits: ["實現零等待的初步回應，減輕求助者焦慮。","自動將高危個案（如家暴、自殺傾向）標記並緊急推送給當值社工（人機協作）。"],
+                prompt: "(Agent 自主運作設定)：你是一個社福機構分流 Agent。當收到訊息時，調用<風險評估表>工具進行對話，若檢測到關鍵字'自殺'，立即調用<緊急通知>API 發送簡訊給主管。"
+            },
+            {
+                tag: "進階 Agentic AI 應用",
+                title: "財務與報銷自動化代理",
+                desc: "機構行政人員每月需花大量時間處理員工墊支報銷申請：核對收據、驗證費用類別、審批金額、更新帳目。Agentic AI 能自動讀取上傳的收據圖片（OCR），將費用自動分類（如交通、膳食、物資），對照機構報銷政策進行合規審核，並將結果匯入財務系統，大幅減少人手審核時間與出錯率。",
+                benefits: [
+                    "OCR 自動讀取收據資料，免除人手輸入，處理速度提升逾 80%。",
+                    "自動核對費用上限及政策規定，偵測異常或不符項目並標記供主管審閱。",
+                    "即時更新財務報表及預算分析，月底結數工作由 3 天縮短至數小時。"
+                ],
+                prompt: "(Agent 自主運作設定)：接收員工上傳的收據圖片 → 調用<OCR工具>提取金額、日期、商戶 → 對照<報銷政策資料庫>驗證合規性 → 若金額超出上限，自動發送審批通知予部門主管 → 審批後將數據寫入<財務系統API>並生成月度費用報表。"
+            }
+        ];
+
+        function loadScenario(index) {
+            for(let i=0; i<4; i++){
+                let btn = document.getElementById(`btn-scen-${i}`);
+                btn.classList.remove('border-accent', 'bg-neutral-50');
+                btn.classList.add('border-transparent', 'bg-white');
+            }
+            let activeBtn = document.getElementById(`btn-scen-${index}`);
+            activeBtn.classList.remove('border-transparent', 'bg-white');
+            activeBtn.classList.add('border-accent', 'bg-neutral-50');
+
+            const data = scenariosData[index];
+            const contentDiv = document.getElementById('scenario-content');
+            
+            contentDiv.classList.remove('fade-in');
+            void contentDiv.offsetWidth; 
+            contentDiv.classList.add('fade-in');
+
+            contentDiv.innerHTML = `
+                <div class="inline-block px-3 py-1 ${index > 1 ? 'bg-accent text-white' : 'bg-neutral-200'} text-sm rounded-full mb-4">${data.tag}</div>
+                <h3 class="text-2xl font-bold mb-4">${data.title}</h3>
+                <p class="text-neutral-800 mb-6">${data.desc}</p>
+                
+                <h4 class="font-bold text-accent-dark mb-2">效益分析：</h4>
+                <ul class="list-disc pl-5 text-neutral-800 mb-6 space-y-1">
+                    ${data.benefits.map(b => `<li>${b}</li>`).join('')}
+                </ul>
+
+                <div class="bg-neutral-50 p-4 rounded border border-neutral-200">
+                    <h4 class="font-bold text-sm text-neutral-900 mb-2">${index > 1 ? 'Agent 系統指令 (System Prompt / Workflow):' : '操作範例 (Prompt):'}</h4>
+                    <code class="text-xs text-accent-dark block mb-2">${data.prompt}</code>
+                </div>
+            `;
+        }
+
+        function switchTechTab(type) {
+            const tabGen = document.getElementById('tab-genai');
+            const tabAgentic = document.getElementById('tab-agentic');
+            const contentGen = document.getElementById('content-genai');
+            const contentAgentic = document.getElementById('content-agentic');
+
+            if(type === 'genai') {
+                tabGen.classList.add('tab-active', 'text-accent-dark');
+                tabGen.classList.remove('text-neutral-800');
+                tabAgentic.classList.remove('tab-active', 'text-accent-dark');
+                tabAgentic.classList.add('text-neutral-800');
+                
+                contentGen.classList.remove('hidden');
+                contentAgentic.classList.add('hidden');
+            } else {
+                tabAgentic.classList.add('tab-active', 'text-accent-dark');
+                tabAgentic.classList.remove('text-neutral-800');
+                tabGen.classList.remove('tab-active', 'text-accent-dark');
+                tabGen.classList.add('text-neutral-800');
+                
+                contentAgentic.classList.remove('hidden');
+                contentAgentic.classList.add('fade-in');
+                contentGen.classList.add('hidden');
+            }
+        }
+
+        let agentSimInterval;
+        function runAgentSimulation() {
+            clearInterval(agentSimInterval);
+            for(let i=1; i<=4; i++) {
+                document.getElementById(`step-${i}`).classList.remove('active', 'bg-accent', 'text-white');
+                document.getElementById(`step-${i}`).classList.add('bg-white', 'text-neutral-900');
+            }
+            
+            let currentStep = 1;
+            const activateStep = (stepNum) => {
+                let el = document.getElementById(`step-${stepNum}`);
+                el.classList.add('active', 'bg-accent', 'text-white');
+                el.classList.remove('bg-white', 'text-neutral-900');
+            };
+
+            activateStep(currentStep);
+            
+            agentSimInterval = setInterval(() => {
+                document.getElementById(`step-${currentStep}`).classList.remove('active', 'bg-accent', 'text-white');
+                document.getElementById(`step-${currentStep}`).classList.add('bg-white', 'text-neutral-900');
+                currentStep++;
+                if(currentStep > 4) {
+                    clearInterval(agentSimInterval);
+                    activateStep(4); 
+                } else {
+                    activateStep(currentStep);
+                }
+            }, 1500);
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            Chart.defaults.font.family = '"Noto Sans TC", sans-serif';
+            Chart.defaults.color = '#4a443b';
+
+            const ctxRadar = document.getElementById('riskRadarChart').getContext('2d');
+            new Chart(ctxRadar, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        ['私隱與資料', '外洩風險'], 
+                        ['演算法偏見', '與公平性'], 
+                        ['員工數位', '落差'], 
+                        ['系統建置', '與維護成本'], 
+                        ['過度依賴與', '同理心流失']
+                    ],
+                    datasets: [{
+                        label: '風險嚴重程度 (1-10)',
+                        data: [9, 7, 8, 6, 8],
+                        backgroundColor: 'rgba(84, 106, 123, 0.2)',
+                        borderColor: 'rgba(84, 106, 123, 1)',
+                        pointBackgroundColor: 'rgba(84, 106, 123, 1)',
+                        borderWidth: 2,
+                        pointRadius: 4
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    scales: {
+                        r: {
+                            angleLines: { color: '#e6dfd3' },
+                            grid: { color: '#e6dfd3' },
+                            pointLabels: {
+                                font: { size: 12, weight: 'bold' },
+                                color: '#332f29'
+                            },
+                            ticks: { min: 0, max: 10, stepSize: 2, display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(51, 47, 41, 0.9)',
+                            padding: 10,
+                            bodyFont: { size: 14 }
+                        }
+                    }
+                }
+            });
+
+            const ctxBar = document.getElementById('efficiencyBarChart').getContext('2d');
+            new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['文書與紀錄撰寫', '資料搜尋與整合', '資源配對與初步評估', '直接服務(面談/關懷)'],
+                    datasets: [
+                        {
+                            label: '傳統全人手模式 (小時/週)',
+                            data: [15, 8, 6, 15],
+                            backgroundColor: '#e6dfd3',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'GenAI 輔助模式',
+                            data: [5, 4, 6, 29],
+                            backgroundColor: '#7e929f',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Agentic AI 工作流模式',
+                            data: [2, 1, 2, 39],
+                            backgroundColor: '#3b4d5b',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    scales: {
+                        x: { stacked: false, grid: { display: false } },
+                        y: { 
+                            stacked: false, 
+                            title: { display: true, text: '每週耗時 (小時)' },
+                            grid: { color: '#f4f1eb' }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            backgroundColor: 'rgba(51, 47, 41, 0.9)',
+                            padding: 12
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+    <script>
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        });
+        function closeMobileMenu() {
+            document.getElementById('mobileMenu').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
